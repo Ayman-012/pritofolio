@@ -450,20 +450,37 @@ function showVisitorModal(idx){
         <div class="vm-row"><span class="vm-key">ISP</span><span class="vm-val">${v.isp||'—'}</span></div>
         <div class="vm-row"><span class="vm-key">Coords</span><span class="vm-val">${v.latitude||'—'}, ${v.longitude||'—'}</span></div>
       </div>
-      <div class="vm-section"><div class="vm-section-title">💻 Device</div>
+      <div class="vm-section"><div class="vm-section-title">💻 Device & Hardware</div>
         <div class="vm-row"><span class="vm-key">Browser</span><span class="vm-val">${v.browser||'—'} ${v.browser_version||''}</span></div>
         <div class="vm-row"><span class="vm-key">OS</span><span class="vm-val">${v.os||'—'} ${v.os_version||''}</span></div>
         <div class="vm-row"><span class="vm-key">Device</span><span class="vm-val">${v.device_type||'—'}</span></div>
         <div class="vm-row"><span class="vm-key">Screen</span><span class="vm-val">${v.screen_resolution||'—'}</span></div>
+        <div class="vm-row"><span class="vm-key">Viewport</span><span class="vm-val">${v.viewport_size||'—'}</span></div>
+        <div class="vm-row"><span class="vm-key">CPU Cores</span><span class="vm-val">${v.cpu_cores||'—'}</span></div>
+        <div class="vm-row"><span class="vm-key">RAM</span><span class="vm-val">${v.ram_gb ? v.ram_gb+' GB' : '—'}</span></div>
+        <div class="vm-row"><span class="vm-key">Touch</span><span class="vm-val">${v.touch_screen===true?'✅ Yes':v.touch_screen===false?'❌ No':'—'}</span></div>
+        <div class="vm-row"><span class="vm-key">Color Depth</span><span class="vm-val">${v.color_depth ? v.color_depth+' bit' : '—'}</span></div>
+      </div>
+      <div class="vm-section"><div class="vm-section-title">⚙️ Preferences & Connection</div>
         <div class="vm-row"><span class="vm-key">Language</span><span class="vm-val">${v.language||'—'}</span></div>
         <div class="vm-row"><span class="vm-key">Timezone</span><span class="vm-val">${v.timezone||'—'}</span></div>
+        <div class="vm-row"><span class="vm-key">Dark Mode</span><span class="vm-val">${v.dark_mode===true?'🌙 Yes':v.dark_mode===false?'☀️ No':'—'}</span></div>
+        <div class="vm-row"><span class="vm-key">Connection</span><span class="vm-val">${v.connection_type||'—'}</span></div>
+        <div class="vm-row"><span class="vm-key">Speed</span><span class="vm-val">${v.connection_speed||'—'}</span></div>
+        <div class="vm-row"><span class="vm-key">Battery</span><span class="vm-val">${v.battery_level||'—'} ${v.battery_charging===true?'⚡ Charging':v.battery_charging===false?'🔋':''}</span></div>
+        <div class="vm-row"><span class="vm-key">Ad Blocker</span><span class="vm-val">${v.ad_blocker===true?'🛡️ Yes':v.ad_blocker===false?'❌ No':'—'}</span></div>
       </div>
-      <div class="vm-section" style="grid-column:1/-1"><div class="vm-section-title">🔗 Session</div>
-        <div class="vm-row"><span class="vm-key">Visited</span><span class="vm-val">${new Date(v.visited_at).toLocaleString()}</span></div>
+      <div class="vm-section"><div class="vm-section-title">📊 Behavior</div>
+        <div class="vm-row"><span class="vm-key">Scroll Depth</span><span class="vm-val">${v.scroll_depth!=null ? v.scroll_depth+'%' : '—'}</span></div>
+        <div class="vm-row"><span class="vm-key">Time on Page</span><span class="vm-val">${v.time_on_page ? (v.time_on_page >= 60 ? Math.floor(v.time_on_page/60)+'m '+( v.time_on_page%60)+'s' : v.time_on_page+'s') : '—'}</span></div>
         <div class="vm-row"><span class="vm-key">Referrer</span><span class="vm-val">${v.referrer||'Direct'}</span></div>
-        <div class="vm-row"><span class="vm-key">Page</span><span class="vm-val">${v.page_url||'—'}</span></div>
-        <div style="margin-top:12px"><div class="vm-key" style="margin-bottom:6px">User Agent</div><div style="font-size:10px;color:var(--muted);word-break:break-all;line-height:1.7">${v.user_agent||'—'}</div></div>
+        <div class="vm-row"><span class="vm-key">Visited</span><span class="vm-val">${new Date(v.visited_at).toLocaleString()}</span></div>
+        ${v.clicked_elements ? `<div style="margin-top:10px"><div class="vm-key" style="margin-bottom:6px">Clicked Elements</div><div style="font-size:11px;color:var(--text);line-height:1.8">${v.clicked_elements}</div></div>` : ''}
       </div>
+    </div>
+    <div style="padding:20px 24px;border-top:1px solid var(--border)">
+      <div class="vm-section-title" style="margin-bottom:10px">🔍 User Agent</div>
+      <div style="font-size:10px;color:var(--muted);word-break:break-all;line-height:1.7">${v.user_agent||'—'}</div>
     </div>`;
   document.getElementById('vis-modal').classList.add('open');
 }
