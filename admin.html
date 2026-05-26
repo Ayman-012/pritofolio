@@ -3,113 +3,147 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Chat Dashboard — Ayman</title>
+  <title>Dashboard — Ayman</title>
   <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet"/>
   <style>
-    :root { --bg:#080b0f; --surface:#0e1217; --border:#1e2530; --accent:#00e5a0; --accent2:#0066ff; --text:#e8edf5; --muted:#5a6478; --card:#111620; --danger:#ff4444; }
-    *,*::before,*::after { box-sizing:border-box; margin:0; padding:0; }
-    body { background:var(--bg); color:var(--text); font-family:'DM Mono',monospace; font-size:14px; line-height:1.6; height:100vh; overflow:hidden; }
+    :root{--bg:#080b0f;--surface:#0e1217;--border:#1e2530;--accent:#00e5a0;--accent2:#0066ff;--text:#e8edf5;--muted:#5a6478;--card:#111620;--danger:#ff4444;--warn:#ffaa00}
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    body{background:var(--bg);color:var(--text);font-family:'DM Mono',monospace;font-size:14px;line-height:1.6;height:100vh;overflow:hidden}
 
     /* LOGIN */
-    #login-screen { display:flex; align-items:center; justify-content:center; height:100vh; flex-direction:column; gap:24px; }
-    #login-screen h1 { font-family:'Syne',sans-serif; font-size:28px; font-weight:800; color:var(--accent); }
-    #login-screen p { color:var(--muted); font-size:13px; }
-    #login-box { background:var(--card); border:1px solid var(--border); padding:32px; width:320px; display:flex; flex-direction:column; gap:16px; }
-    #login-box input { background:var(--surface); border:1px solid var(--border); color:var(--text); padding:12px 14px; font-family:'DM Mono',monospace; font-size:14px; outline:none; transition:border-color .2s; }
-    #login-box input:focus { border-color:var(--accent); }
-    #login-box button { background:var(--accent); color:#000; border:none; padding:12px; font-family:'DM Mono',monospace; font-size:13px; font-weight:700; letter-spacing:1px; text-transform:uppercase; cursor:pointer; transition:opacity .2s; }
-    #login-box button:hover { opacity:.85; }
-    #login-error { color:var(--danger); font-size:12px; display:none; }
+    #login-screen{display:flex;align-items:center;justify-content:center;height:100vh;flex-direction:column;gap:24px}
+    #login-screen h1{font-family:'Syne',sans-serif;font-size:28px;font-weight:800;color:var(--accent)}
+    #login-screen p{color:var(--muted);font-size:13px}
+    #login-box{background:var(--card);border:1px solid var(--border);padding:32px;width:320px;display:flex;flex-direction:column;gap:16px}
+    #login-box input{background:var(--surface);border:1px solid var(--border);color:var(--text);padding:12px 14px;font-family:'DM Mono',monospace;font-size:14px;outline:none;transition:border-color .2s}
+    #login-box input:focus{border-color:var(--accent)}
+    #login-box button{background:var(--accent);color:#000;border:none;padding:12px;font-family:'DM Mono',monospace;font-size:13px;font-weight:700;letter-spacing:1px;text-transform:uppercase;cursor:pointer}
+    #login-error{color:var(--danger);font-size:12px;display:none}
 
-    /* DASHBOARD */
-    #dashboard { display:none; height:100vh; }
-    .db-header { background:var(--surface); border-bottom:1px solid var(--border); padding:0 24px; height:56px; display:flex; align-items:center; justify-content:space-between; flex-shrink:0; }
-    .db-logo { font-family:'Syne',sans-serif; font-weight:800; color:var(--accent); font-size:16px; }
-    .db-stats { display:flex; gap:24px; }
-    .db-stat { font-size:12px; color:var(--muted); }
-    .db-stat span { color:var(--accent); font-weight:700; }
-    .db-logout { background:none; border:1px solid var(--border); color:var(--muted); padding:6px 14px; font-family:'DM Mono',monospace; font-size:12px; cursor:pointer; transition:all .2s; }
-    .db-logout:hover { border-color:var(--danger); color:var(--danger); }
+    /* LAYOUT */
+    #dashboard{display:none;height:100vh;flex-direction:column}
+    .db-header{background:var(--surface);border-bottom:1px solid var(--border);padding:0 24px;height:56px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+    .db-logo{font-family:'Syne',sans-serif;font-weight:800;color:var(--accent);font-size:16px}
+    .db-nav{display:flex;gap:4px}
+    .db-nav-btn{background:none;border:none;color:var(--muted);padding:8px 16px;font-family:'DM Mono',monospace;font-size:12px;letter-spacing:1px;text-transform:uppercase;cursor:pointer;transition:all .2s;border-bottom:2px solid transparent}
+    .db-nav-btn.active{color:var(--accent);border-bottom-color:var(--accent)}
+    .db-logout{background:none;border:1px solid var(--border);color:var(--muted);padding:6px 14px;font-family:'DM Mono',monospace;font-size:12px;cursor:pointer;transition:all .2s}
+    .db-logout:hover{border-color:var(--danger);color:var(--danger)}
 
-    .db-body { display:flex; height:calc(100vh - 56px); }
+    /* PAGES */
+    .page{display:none;height:calc(100vh - 56px);overflow:hidden}
+    .page.active{display:flex}
 
-    /* SIDEBAR */
-    #conv-list { width:300px; border-right:1px solid var(--border); display:flex; flex-direction:column; flex-shrink:0; }
-    .cl-header { padding:16px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; }
-    .cl-title { font-family:'Syne',sans-serif; font-weight:700; font-size:14px; }
-    .cl-count { background:var(--accent); color:#000; border-radius:2px; padding:2px 8px; font-size:11px; font-weight:700; }
-    .cl-filters { display:flex; border-bottom:1px solid var(--border); }
-    .cl-filter { flex:1; padding:10px; text-align:center; font-size:12px; letter-spacing:1px; text-transform:uppercase; color:var(--muted); cursor:pointer; border:none; background:none; transition:all .2s; border-bottom:2px solid transparent; }
-    .cl-filter.active { color:var(--accent); border-bottom-color:var(--accent); }
-    .cl-items { flex:1; overflow-y:auto; }
-    .cl-items::-webkit-scrollbar { width:4px; }
-    .cl-items::-webkit-scrollbar-thumb { background:var(--border); }
-    .conv-item { padding:14px 16px; border-bottom:1px solid var(--border); cursor:pointer; transition:background .15s; position:relative; }
-    .conv-item:hover { background:var(--card); }
-    .conv-item.active { background:var(--card); border-left:2px solid var(--accent); }
-    .conv-item.unread::after { content:''; position:absolute; top:14px; right:14px; width:8px; height:8px; background:var(--accent); border-radius:50%; }
-    .ci-name { font-family:'Syne',sans-serif; font-weight:700; font-size:13px; margin-bottom:4px; display:flex; align-items:center; gap:8px; }
-    .ci-status { font-size:10px; padding:2px 6px; border-radius:1px; }
-    .ci-status.open { background:rgba(0,229,160,.1); color:var(--accent); border:1px solid rgba(0,229,160,.2); }
-    .ci-status.closed { background:rgba(90,100,120,.1); color:var(--muted); border:1px solid var(--border); }
-    .ci-preview { font-size:12px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-    .ci-time { font-size:11px; color:var(--muted); margin-top:4px; }
-    .conv-empty { padding:40px 16px; text-align:center; color:var(--muted); font-size:13px; }
+    /* ══ OVERVIEW PAGE ══ */
+    #page-overview{flex-direction:column;overflow-y:auto;padding:28px}
+    .ov-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:2px;margin-bottom:28px}
+    .ov-card{background:var(--card);border:1px solid var(--border);padding:24px}
+    .ov-card .num{font-family:'Syne',sans-serif;font-size:32px;font-weight:800;color:var(--accent);line-height:1}
+    .ov-card .lbl{font-size:11px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-top:6px}
+    .ov-section-title{font-family:'Syne',sans-serif;font-weight:700;font-size:14px;color:var(--accent);letter-spacing:1px;text-transform:uppercase;margin:24px 0 12px}
+    .ov-table{width:100%;border-collapse:collapse;font-size:12px}
+    .ov-table th{text-align:left;padding:8px 12px;border-bottom:1px solid var(--border);color:var(--muted);letter-spacing:1px;text-transform:uppercase;font-size:11px}
+    .ov-table td{padding:10px 12px;border-bottom:1px solid var(--border);color:var(--text)}
+    .ov-table tr:hover td{background:var(--card)}
+    .flag{font-size:16px;margin-right:6px}
+    .badge{padding:2px 8px;font-size:10px;border-radius:1px}
+    .badge-green{background:rgba(0,229,160,.1);color:var(--accent);border:1px solid rgba(0,229,160,.2)}
+    .badge-gray{background:rgba(90,100,120,.1);color:var(--muted);border:1px solid var(--border)}
 
-    /* CHAT PANEL */
-    #chat-panel { flex:1; display:flex; flex-direction:column; }
-    #chat-panel .empty-state { flex:1; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:12px; color:var(--muted); }
-    #chat-panel .empty-state svg { width:48px; height:48px; fill:var(--border); }
+    /* ══ VISITORS PAGE ══ */
+    #page-visitors{flex-direction:column;overflow:hidden}
+    .vis-toolbar{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;flex-shrink:0;background:var(--surface)}
+    .vis-search{background:var(--card);border:1px solid var(--border);color:var(--text);padding:8px 14px;font-family:'DM Mono',monospace;font-size:13px;outline:none;width:240px;transition:border-color .2s}
+    .vis-search:focus{border-color:var(--accent)}
+    .vis-count{font-size:12px;color:var(--muted);margin-left:auto}
+    .vis-table-wrap{flex:1;overflow-y:auto}
+    .vis-table-wrap::-webkit-scrollbar{width:4px}
+    .vis-table-wrap::-webkit-scrollbar-thumb{background:var(--border)}
+    .vis-table{width:100%;border-collapse:collapse;font-size:12px}
+    .vis-table th{position:sticky;top:0;background:var(--surface);text-align:left;padding:10px 14px;border-bottom:1px solid var(--border);color:var(--muted);letter-spacing:1px;text-transform:uppercase;font-size:11px;white-space:nowrap;z-index:1}
+    .vis-table td{padding:10px 14px;border-bottom:1px solid var(--border);color:var(--text);white-space:nowrap}
+    .vis-table tr:hover td{background:var(--card);cursor:pointer}
+    .vis-table .muted{color:var(--muted)}
+    .chat-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--accent)}
 
-    .cp-header { padding:14px 20px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; flex-shrink:0; background:var(--surface); }
-    .cp-visitor { display:flex; align-items:center; gap:12px; }
-    .cp-avatar { width:36px; height:36px; background:var(--card); border:1px solid var(--border); display:flex; align-items:center; justify-content:center; font-family:'Syne',sans-serif; font-weight:800; color:var(--accent); font-size:14px; flex-shrink:0; }
-    .cp-name { font-family:'Syne',sans-serif; font-weight:700; font-size:14px; }
-    .cp-email { font-size:12px; color:var(--muted); }
-    .cp-actions { display:flex; gap:8px; }
-    .cp-btn { background:none; border:1px solid var(--border); color:var(--muted); padding:6px 14px; font-family:'DM Mono',monospace; font-size:12px; cursor:pointer; transition:all .2s; }
-    .cp-btn:hover { border-color:var(--accent); color:var(--accent); }
-    .cp-btn.danger:hover { border-color:var(--danger); color:var(--danger); }
+    /* ══ VISITOR DETAIL MODAL ══ */
+    #vis-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:999;align-items:center;justify-content:center}
+    #vis-modal.open{display:flex}
+    .vm-box{background:var(--surface);border:1px solid var(--border);width:560px;max-width:95vw;max-height:90vh;overflow-y:auto}
+    .vm-box::-webkit-scrollbar{width:4px}
+    .vm-box::-webkit-scrollbar-thumb{background:var(--border)}
+    .vm-header{padding:20px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+    .vm-title{font-family:'Syne',sans-serif;font-weight:800;font-size:18px}
+    .vm-close{background:none;border:none;color:var(--muted);font-size:22px;cursor:pointer;line-height:1}
+    .vm-close:hover{color:var(--text)}
+    .vm-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--border)}
+    .vm-section{background:var(--surface);padding:20px 24px}
+    .vm-section-title{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--accent);margin-bottom:14px}
+    .vm-row{display:flex;justify-content:space-between;margin-bottom:8px;gap:12px;font-size:12px}
+    .vm-key{color:var(--muted);flex-shrink:0}
+    .vm-val{color:var(--text);text-align:right;word-break:break-all;font-size:11px}
 
-    /* INFO SIDEBAR */
-    .db-right { display:flex; flex:1; overflow:hidden; }
-    #messages-area { flex:1; display:flex; flex-direction:column; overflow:hidden; }
-    #visitor-panel { width:260px; border-left:1px solid var(--border); overflow-y:auto; flex-shrink:0; }
-    #visitor-panel::-webkit-scrollbar { width:4px; }
-    #visitor-panel::-webkit-scrollbar-thumb { background:var(--border); }
-    .vp-header { padding:14px 16px; border-bottom:1px solid var(--border); font-family:'Syne',sans-serif; font-weight:700; font-size:13px; color:var(--accent); letter-spacing:1px; text-transform:uppercase; }
-    .vp-section { padding:12px 16px; border-bottom:1px solid var(--border); }
-    .vp-label { font-size:10px; letter-spacing:2px; text-transform:uppercase; color:var(--muted); margin-bottom:8px; }
-    .vp-row { display:flex; justify-content:space-between; margin-bottom:6px; font-size:12px; gap:8px; }
-    .vp-row .vp-key { color:var(--muted); flex-shrink:0; }
-    .vp-row .vp-val { color:var(--text); text-align:right; word-break:break-all; font-size:11px; }
+    /* ══ CHAT PAGE ══ */
+    #page-chat{overflow:hidden}
+    #conv-list{width:300px;border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0}
+    .cl-header{padding:16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+    .cl-title{font-family:'Syne',sans-serif;font-weight:700;font-size:14px}
+    .cl-count{background:var(--accent);color:#000;border-radius:2px;padding:2px 8px;font-size:11px;font-weight:700}
+    .cl-filters{display:flex;border-bottom:1px solid var(--border)}
+    .cl-filter{flex:1;padding:10px;text-align:center;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);cursor:pointer;border:none;background:none;transition:all .2s;border-bottom:2px solid transparent}
+    .cl-filter.active{color:var(--accent);border-bottom-color:var(--accent)}
+    .cl-items{flex:1;overflow-y:auto}
+    .cl-items::-webkit-scrollbar{width:4px}
+    .cl-items::-webkit-scrollbar-thumb{background:var(--border)}
+    .conv-item{padding:14px 16px;border-bottom:1px solid var(--border);cursor:pointer;transition:background .15s;position:relative}
+    .conv-item:hover{background:var(--card)}
+    .conv-item.active{background:var(--card);border-left:2px solid var(--accent)}
+    .conv-item.unread::after{content:'';position:absolute;top:14px;right:14px;width:8px;height:8px;background:var(--accent);border-radius:50%}
+    .ci-name{font-family:'Syne',sans-serif;font-weight:700;font-size:13px;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+    .ci-status{font-size:10px;padding:2px 6px}
+    .ci-status.open{background:rgba(0,229,160,.1);color:var(--accent);border:1px solid rgba(0,229,160,.2)}
+    .ci-status.closed{background:rgba(90,100,120,.1);color:var(--muted);border:1px solid var(--border)}
+    .ci-preview{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .ci-time{font-size:11px;color:var(--muted);margin-top:4px}
+    .conv-empty{padding:40px 16px;text-align:center;color:var(--muted);font-size:13px}
+    .db-right{display:flex;flex:1;overflow:hidden}
+    #messages-area{flex:1;display:flex;flex-direction:column;overflow:hidden}
+    #empty-state{flex:1;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;color:var(--muted)}
+    #chat-view{display:none;flex-direction:column;height:100%}
+    .cp-header{padding:14px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;background:var(--surface)}
+    .cp-visitor{display:flex;align-items:center;gap:12px}
+    .cp-avatar{width:36px;height:36px;background:var(--card);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;color:var(--accent);font-size:14px;flex-shrink:0}
+    .cp-name{font-family:'Syne',sans-serif;font-weight:700;font-size:14px}
+    .cp-email{font-size:12px;color:var(--muted)}
+    .cp-actions{display:flex;gap:8px}
+    .cp-btn{background:none;border:1px solid var(--border);color:var(--muted);padding:6px 14px;font-family:'DM Mono',monospace;font-size:12px;cursor:pointer;transition:all .2s}
+    .cp-btn:hover{border-color:var(--accent);color:var(--accent)}
+    .cp-btn.danger:hover{border-color:var(--danger);color:var(--danger)}
+    #visitor-panel{width:260px;border-left:1px solid var(--border);overflow-y:auto;flex-shrink:0}
+    #visitor-panel::-webkit-scrollbar{width:4px}
+    #visitor-panel::-webkit-scrollbar-thumb{background:var(--border)}
+    .vp-header{padding:14px 16px;border-bottom:1px solid var(--border);font-family:'Syne',sans-serif;font-weight:700;font-size:13px;color:var(--accent);letter-spacing:1px;text-transform:uppercase}
+    .vp-section{padding:12px 16px;border-bottom:1px solid var(--border)}
+    .vp-label{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+    .vp-row{display:flex;justify-content:space-between;margin-bottom:6px;font-size:12px;gap:8px}
+    .vp-row .vp-key{color:var(--muted);flex-shrink:0}
+    .vp-row .vp-val{color:var(--text);text-align:right;word-break:break-all;font-size:11px}
+    #msgs{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:12px}
+    #msgs::-webkit-scrollbar{width:4px}
+    #msgs::-webkit-scrollbar-thumb{background:var(--border)}
+    .msg{max-width:70%;padding:10px 14px;font-size:13px;line-height:1.6;word-break:break-word}
+    .msg.visitor{align-self:flex-start;background:var(--card);border:1px solid var(--border);color:var(--text)}
+    .msg.admin{align-self:flex-end;background:var(--accent);color:#000}
+    .msg .msg-meta{font-size:10px;opacity:.6;margin-top:4px}
+    #reply-area{border-top:1px solid var(--border);padding:16px 20px;display:flex;gap:12px;align-items:flex-end;flex-shrink:0}
+    #reply-input{flex:1;background:var(--card);border:1px solid var(--border);color:var(--text);padding:12px 14px;font-family:'DM Mono',monospace;font-size:13px;outline:none;resize:none;min-height:44px;max-height:120px;transition:border-color .2s}
+    #reply-input:focus{border-color:var(--accent)}
+    #reply-input::placeholder{color:var(--muted)}
+    #reply-send{background:var(--accent);color:#000;border:none;padding:12px 20px;font-family:'DM Mono',monospace;font-size:13px;font-weight:700;cursor:pointer;letter-spacing:1px;text-transform:uppercase;white-space:nowrap}
+    #reply-send:hover{opacity:.85}
 
-    /* MESSAGES */
-    #msgs { flex:1; overflow-y:auto; padding:20px; display:flex; flex-direction:column; gap:12px; }
-    #msgs::-webkit-scrollbar { width:4px; }
-    #msgs::-webkit-scrollbar-thumb { background:var(--border); }
-    .msg { max-width:70%; padding:10px 14px; font-size:13px; line-height:1.6; word-break:break-word; }
-    .msg.visitor { align-self:flex-start; background:var(--card); border:1px solid var(--border); color:var(--text); }
-    .msg.admin { align-self:flex-end; background:var(--accent); color:#000; }
-    .msg .msg-meta { font-size:10px; opacity:.6; margin-top:4px; }
-
-    /* REPLY */
-    #reply-area { border-top:1px solid var(--border); padding:16px 20px; display:flex; gap:12px; align-items:flex-end; flex-shrink:0; }
-    #reply-input { flex:1; background:var(--card); border:1px solid var(--border); color:var(--text); padding:12px 14px; font-family:'DM Mono',monospace; font-size:13px; outline:none; resize:none; min-height:44px; max-height:120px; transition:border-color .2s; }
-    #reply-input:focus { border-color:var(--accent); }
-    #reply-input::placeholder { color:var(--muted); }
-    #reply-send { background:var(--accent); color:#000; border:none; padding:12px 20px; font-family:'DM Mono',monospace; font-size:13px; font-weight:700; cursor:pointer; letter-spacing:1px; text-transform:uppercase; transition:opacity .2s; white-space:nowrap; }
-    #reply-send:hover { opacity:.85; }
-
-    @media (max-width: 900px) {
-      #visitor-panel { display:none; }
-      #conv-list { width:250px; }
-    }
-    @media (max-width: 600px) {
-      #conv-list { width:100%; position:absolute; z-index:10; background:var(--bg); transform:translateX(-100%); transition:transform .3s; }
-      #conv-list.mobile-open { transform:none; }
-      .db-stats { display:none; }
-    }
+    @media(max-width:900px){#visitor-panel{display:none}#conv-list{width:250px}}
+    @media(max-width:600px){.db-nav-btn span{display:none}.db-nav-btn{padding:8px 10px}}
   </style>
 </head>
 <body>
@@ -117,10 +151,10 @@
 <!-- LOGIN -->
 <div id="login-screen">
   <h1>ayman.dev</h1>
-  <p>Chat Dashboard — Admin Access</p>
+  <p>Admin Dashboard</p>
   <div id="login-box">
-    <input type="password" id="pwd-input" placeholder="Enter password" autocomplete="current-password"/>
-    <div id="login-error">Wrong password. Try again.</div>
+    <input type="password" id="pwd-input" placeholder="Password"/>
+    <div id="login-error">Wrong password.</div>
     <button id="login-btn">Login →</button>
   </div>
 </div>
@@ -128,19 +162,83 @@
 <!-- DASHBOARD -->
 <div id="dashboard">
   <div class="db-header">
-    <div class="db-logo">ayman.dev / chat</div>
-    <div class="db-stats">
-      <div class="db-stat">Open: <span id="stat-open">0</span></div>
-      <div class="db-stat">Total: <span id="stat-total">0</span></div>
-      <div class="db-stat">Unread: <span id="stat-unread">0</span></div>
+    <div class="db-logo">ayman.dev</div>
+    <div class="db-nav">
+      <button class="db-nav-btn active" data-page="overview">📊 <span>Overview</span></button>
+      <button class="db-nav-btn" data-page="visitors">👥 <span>Visitors</span></button>
+      <button class="db-nav-btn" data-page="chat">💬 <span>Chat</span></button>
     </div>
     <button class="db-logout" id="logout-btn">Logout</button>
   </div>
-  <div class="db-body">
-    <!-- CONVERSATION LIST -->
+
+  <!-- OVERVIEW -->
+  <div class="page active" id="page-overview">
+    <div class="ov-grid">
+      <div class="ov-card"><div class="num" id="ov-total-visits">—</div><div class="lbl">Total Visits</div></div>
+      <div class="ov-card"><div class="num" id="ov-today-visits">—</div><div class="lbl">Today</div></div>
+      <div class="ov-card"><div class="num" id="ov-unique-ips">—</div><div class="lbl">Unique IPs</div></div>
+      <div class="ov-card"><div class="num" id="ov-chats">—</div><div class="lbl">Total Chats</div></div>
+      <div class="ov-card"><div class="num" id="ov-countries">—</div><div class="lbl">Countries</div></div>
+      <div class="ov-card"><div class="num" id="ov-open-chats">—</div><div class="lbl">Open Chats</div></div>
+    </div>
+
+    <div class="ov-section-title">🌍 Top Countries</div>
+    <table class="ov-table" id="ov-countries-table">
+      <thead><tr><th>Country</th><th>Visits</th><th>%</th></tr></thead>
+      <tbody id="ov-countries-body"></tbody>
+    </table>
+
+    <div class="ov-section-title">📱 Devices</div>
+    <table class="ov-table">
+      <thead><tr><th>Device</th><th>Visits</th></tr></thead>
+      <tbody id="ov-devices-body"></tbody>
+    </table>
+
+    <div class="ov-section-title">🌐 Browsers</div>
+    <table class="ov-table">
+      <thead><tr><th>Browser</th><th>Visits</th></tr></thead>
+      <tbody id="ov-browsers-body"></tbody>
+    </table>
+
+    <div class="ov-section-title">🔗 Referrers</div>
+    <table class="ov-table">
+      <thead><tr><th>Source</th><th>Visits</th></tr></thead>
+      <tbody id="ov-referrers-body"></tbody>
+    </table>
+  </div>
+
+  <!-- VISITORS -->
+  <div class="page" id="page-visitors">
+    <div class="vis-toolbar">
+      <input class="vis-search" id="vis-search" placeholder="Search IP, country, browser..."/>
+      <div class="vis-count" id="vis-count">Loading...</div>
+    </div>
+    <div class="vis-table-wrap">
+      <table class="vis-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Time</th>
+            <th>IP</th>
+            <th>Country</th>
+            <th>City</th>
+            <th>Device</th>
+            <th>Browser</th>
+            <th>OS</th>
+            <th>Referrer</th>
+            <th>Chat</th>
+          </tr>
+        </thead>
+        <tbody id="vis-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- CHAT -->
+  <div class="page" id="page-chat">
     <div id="conv-list">
       <div class="cl-header">
-        <div class="cl-title">Conversations</div>
+        <div class="cl-title">Chats</div>
         <div class="cl-count" id="conv-count">0</div>
       </div>
       <div class="cl-filters">
@@ -148,29 +246,19 @@
         <button class="cl-filter" data-filter="open">Open</button>
         <button class="cl-filter" data-filter="closed">Closed</button>
       </div>
-      <div class="cl-items" id="conv-items">
-        <div class="conv-empty">No conversations yet</div>
-      </div>
+      <div class="cl-items" id="conv-items"><div class="conv-empty">No conversations yet</div></div>
     </div>
-
-    <!-- RIGHT SIDE -->
-    <div class="db-right" id="db-right">
+    <div class="db-right">
       <div id="messages-area">
-        <!-- Empty state -->
-        <div id="empty-state" style="flex:1;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;color:var(--muted)">
+        <div id="empty-state">
           <svg viewBox="0 0 24 24" style="width:48px;height:48px;fill:#1e2530"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>
           <span style="font-size:13px">Select a conversation</span>
         </div>
-
-        <!-- Chat view (hidden until selected) -->
-        <div id="chat-view" style="display:none;flex-direction:column;height:100%">
+        <div id="chat-view">
           <div class="cp-header">
             <div class="cp-visitor">
               <div class="cp-avatar" id="cp-avatar">?</div>
-              <div>
-                <div class="cp-name" id="cp-name">—</div>
-                <div class="cp-email" id="cp-email">—</div>
-              </div>
+              <div><div class="cp-name" id="cp-name">—</div><div class="cp-email" id="cp-email">—</div></div>
             </div>
             <div class="cp-actions">
               <button class="cp-btn" id="btn-toggle-status">Close Chat</button>
@@ -179,271 +267,352 @@
           </div>
           <div id="msgs"></div>
           <div id="reply-area">
-            <textarea id="reply-input" placeholder="Type your reply... (Enter to send, Shift+Enter for new line)" rows="1"></textarea>
+            <textarea id="reply-input" placeholder="Type reply... (Enter to send)" rows="1"></textarea>
             <button id="reply-send">Send ↑</button>
           </div>
         </div>
       </div>
-
-      <!-- VISITOR INFO PANEL -->
       <div id="visitor-panel">
         <div class="vp-header">Visitor Info</div>
-        <div id="visitor-info-content">
-          <div style="padding:20px;color:var(--muted);font-size:12px;text-align:center">Select a conversation</div>
-        </div>
+        <div id="visitor-info-content"><div style="padding:20px;color:var(--muted);font-size:12px;text-align:center">Select a conversation</div></div>
       </div>
     </div>
   </div>
 </div>
 
-<script>
-const SUPABASE_URL = 'https://troranrqnsmosgytcovo.supabase.co';
-const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRyb3JhbnJxbnNtb3NneXRjb3ZvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk1ODIxNTUsImV4cCI6MjA5NTE1ODE1NX0.I6YF3tnEL4a45H4CnJD-VLlDT7_nSP_0U9etLCR5D4s';
-const ADMIN_PASSWORD = 'ayman2025@admin';
+<!-- VISITOR DETAIL MODAL -->
+<div id="vis-modal">
+  <div class="vm-box">
+    <div class="vm-header">
+      <div class="vm-title" id="vm-title">Visitor Details</div>
+      <button class="vm-close" id="vm-close">×</button>
+    </div>
+    <div id="vm-content"></div>
+  </div>
+</div>
 
-const h = { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}`, 'Content-Type': 'application/json' };
-const api = async (path, opts = {}) => {
-  const r = await fetch(SUPABASE_URL + path, { headers: h, ...opts });
-  if (r.status === 204) return [];
+<script>
+const SB = 'https://troranrqnsmosgytcovo.supabase.co';
+const KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRyb3JhbnJxbnNtb3NneXRjb3ZvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk1ODIxNTUsImV4cCI6MjA5NTE1ODE1NX0.I6YF3tnEL4a45H4CnJD-VLlDT7_nSP_0U9etLCR5D4s';
+const PASS = 'ayman2025@admin';
+const H = {'apikey':KEY,'Authorization':`Bearer ${KEY}`,'Content-Type':'application/json'};
+
+const api = async (path, opts={}) => {
+  const r = await fetch(SB + path, {headers:H,...opts});
+  if(r.status===204) return [];
   return r.json();
 };
 
 // LOGIN
 document.getElementById('login-btn').onclick = login;
-document.getElementById('pwd-input').onkeydown = (e) => { if (e.key === 'Enter') login(); };
+document.getElementById('pwd-input').onkeydown = e => { if(e.key==='Enter') login(); };
 document.getElementById('logout-btn').onclick = () => { sessionStorage.removeItem('admin_auth'); location.reload(); };
 
 function login() {
-  const pwd = document.getElementById('pwd-input').value;
-  if (pwd === ADMIN_PASSWORD) {
-    sessionStorage.setItem('admin_auth', '1');
-    document.getElementById('login-screen').style.display = 'none';
-    document.getElementById('dashboard').style.display = 'flex';
-    document.getElementById('dashboard').style.flexDirection = 'column';
+  if(document.getElementById('pwd-input').value === PASS) {
+    sessionStorage.setItem('admin_auth','1');
+    document.getElementById('login-screen').style.display='none';
+    const db = document.getElementById('dashboard');
+    db.style.display='flex';
     initDashboard();
   } else {
-    document.getElementById('login-error').style.display = 'block';
+    document.getElementById('login-error').style.display='block';
   }
 }
 
-if (sessionStorage.getItem('admin_auth')) {
-  document.getElementById('login-screen').style.display = 'none';
-  document.getElementById('dashboard').style.display = 'flex';
-  document.getElementById('dashboard').style.flexDirection = 'column';
-  window.addEventListener('DOMContentLoaded', initDashboard);
-  if (document.readyState !== 'loading') initDashboard();
+if(sessionStorage.getItem('admin_auth')) {
+  document.getElementById('login-screen').style.display='none';
+  document.getElementById('dashboard').style.display='flex';
+  if(document.readyState!=='loading') initDashboard();
+  else document.addEventListener('DOMContentLoaded',initDashboard);
 }
 
-let currentConvId = null;
-let currentFilter = 'all';
-let allConvs = [];
-let ws = null;
+// NAV
+document.querySelectorAll('.db-nav-btn').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('.db-nav-btn').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('page-'+btn.dataset.page).classList.add('active');
+  };
+});
+
+let allConvs=[], currentConvId=null, currentFilter='all', allVisits=[];
 
 async function initDashboard() {
-  await loadConversations();
+  await Promise.all([loadOverview(), loadVisitors(), loadConversations()]);
   setupRealtimeAdmin();
-  setupFilterBtns();
-  setInterval(loadConversations, 15000);
+  setInterval(()=>{ loadConversations(); loadOverview(); }, 20000);
 }
 
+// ══ OVERVIEW ══
+async function loadOverview() {
+  const [visits, convs] = await Promise.all([
+    api('/rest/v1/page_visits?select=*&order=visited_at.desc'),
+    api('/rest/v1/conversations?select=*')
+  ]);
+
+  document.getElementById('ov-total-visits').textContent = visits.length;
+  const today = new Date().toDateString();
+  document.getElementById('ov-today-visits').textContent = visits.filter(v=>new Date(v.visited_at).toDateString()===today).length;
+  const uniqueIPs = new Set(visits.map(v=>v.ip_address).filter(Boolean));
+  document.getElementById('ov-unique-ips').textContent = uniqueIPs.size;
+  document.getElementById('ov-chats').textContent = convs.length;
+  const uniqueCountries = new Set(visits.map(v=>v.country).filter(Boolean));
+  document.getElementById('ov-countries').textContent = uniqueCountries.size;
+  document.getElementById('ov-open-chats').textContent = convs.filter(c=>c.status==='open').length;
+
+  // Countries
+  const countryCounts = {};
+  visits.forEach(v=>{ if(v.country){ countryCounts[v.country]=(countryCounts[v.country]||0)+1; } });
+  const sortedCountries = Object.entries(countryCounts).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  document.getElementById('ov-countries-body').innerHTML = sortedCountries.map(([c,n])=>`
+    <tr><td>${c}</td><td>${n}</td><td class="muted">${Math.round(n/visits.length*100)}%</td></tr>
+  `).join('');
+
+  // Devices
+  const devCounts = {};
+  visits.forEach(v=>{ const d=v.device_type||'Unknown'; devCounts[d]=(devCounts[d]||0)+1; });
+  document.getElementById('ov-devices-body').innerHTML = Object.entries(devCounts).sort((a,b)=>b[1]-a[1]).map(([d,n])=>`<tr><td>${d}</td><td>${n}</td></tr>`).join('');
+
+  // Browsers
+  const brCounts = {};
+  visits.forEach(v=>{ const b=v.browser||'Unknown'; brCounts[b]=(brCounts[b]||0)+1; });
+  document.getElementById('ov-browsers-body').innerHTML = Object.entries(brCounts).sort((a,b)=>b[1]-a[1]).map(([b,n])=>`<tr><td>${b}</td><td>${n}</td></tr>`).join('');
+
+  // Referrers
+  const refCounts = {};
+  visits.forEach(v=>{ const r=v.referrer||'Direct'; refCounts[r]=(refCounts[r]||0)+1; });
+  document.getElementById('ov-referrers-body').innerHTML = Object.entries(refCounts).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([r,n])=>`<tr><td style="max-width:300px;overflow:hidden;text-overflow:ellipsis">${r}</td><td>${n}</td></tr>`).join('');
+}
+
+// ══ VISITORS TABLE ══
+async function loadVisitors() {
+  allVisits = await api('/rest/v1/page_visits?select=*&order=visited_at.desc&limit=500');
+  renderVisitors(allVisits);
+
+  document.getElementById('vis-search').oninput = (e) => {
+    const q = e.target.value.toLowerCase();
+    renderVisitors(allVisits.filter(v =>
+      (v.ip_address||'').includes(q) ||
+      (v.country||'').toLowerCase().includes(q) ||
+      (v.city||'').toLowerCase().includes(q) ||
+      (v.browser||'').toLowerCase().includes(q) ||
+      (v.device_type||'').toLowerCase().includes(q) ||
+      (v.os||'').toLowerCase().includes(q) ||
+      (v.referrer||'').toLowerCase().includes(q)
+    ));
+  };
+}
+
+function renderVisitors(visits) {
+  document.getElementById('vis-count').textContent = `${visits.length} visitors`;
+  const tbody = document.getElementById('vis-tbody');
+  if(!visits.length){ tbody.innerHTML='<tr><td colspan="10" style="text-align:center;padding:40px;color:var(--muted)">No visitors yet</td></tr>'; return; }
+  tbody.innerHTML = visits.map((v,i) => `
+    <tr onclick="showVisitorModal(${i})" data-idx="${i}">
+      <td class="muted">${i+1}</td>
+      <td class="muted">${timeAgo(v.visited_at)}</td>
+      <td style="font-family:monospace">${v.ip_address||'—'}</td>
+      <td>${v.country||'—'}</td>
+      <td class="muted">${v.city||'—'}</td>
+      <td>${v.device_type||'—'}</td>
+      <td>${v.browser||'—'} ${v.browser_version||''}</td>
+      <td class="muted">${v.os||'—'}</td>
+      <td class="muted" style="max-width:150px;overflow:hidden;text-overflow:ellipsis">${v.referrer||'Direct'}</td>
+      <td>${v.started_chat?'<span class="chat-dot"></span>':''}</td>
+    </tr>
+  `).join('');
+}
+
+function showVisitorModal(idx) {
+  const v = allVisits[idx];
+  if(!v) return;
+  document.getElementById('vm-title').textContent = `Visitor from ${v.country||'Unknown'} — ${v.ip_address||'No IP'}`;
+  document.getElementById('vm-content').innerHTML = `
+    <div class="vm-grid">
+      <div class="vm-section">
+        <div class="vm-section-title">📍 Location</div>
+        <div class="vm-row"><span class="vm-key">IP</span><span class="vm-val">${v.ip_address||'—'}</span></div>
+        <div class="vm-row"><span class="vm-key">Country</span><span class="vm-val">${v.country||'—'} (${v.country_code||'—'})</span></div>
+        <div class="vm-row"><span class="vm-key">City</span><span class="vm-val">${v.city||'—'}</span></div>
+        <div class="vm-row"><span class="vm-key">Region</span><span class="vm-val">${v.region||'—'}</span></div>
+        <div class="vm-row"><span class="vm-key">ISP</span><span class="vm-val">${v.isp||'—'}</span></div>
+        <div class="vm-row"><span class="vm-key">Coordinates</span><span class="vm-val">${v.latitude||'—'}, ${v.longitude||'—'}</span></div>
+      </div>
+      <div class="vm-section">
+        <div class="vm-section-title">💻 Device</div>
+        <div class="vm-row"><span class="vm-key">Browser</span><span class="vm-val">${v.browser||'—'} ${v.browser_version||''}</span></div>
+        <div class="vm-row"><span class="vm-key">OS</span><span class="vm-val">${v.os||'—'} ${v.os_version||''}</span></div>
+        <div class="vm-row"><span class="vm-key">Device</span><span class="vm-val">${v.device_type||'—'}</span></div>
+        <div class="vm-row"><span class="vm-key">Screen</span><span class="vm-val">${v.screen_resolution||'—'}</span></div>
+        <div class="vm-row"><span class="vm-key">Language</span><span class="vm-val">${v.language||'—'}</span></div>
+        <div class="vm-row"><span class="vm-key">Timezone</span><span class="vm-val">${v.timezone||'—'}</span></div>
+      </div>
+      <div class="vm-section" style="grid-column:1/-1">
+        <div class="vm-section-title">🔗 Session</div>
+        <div class="vm-row"><span class="vm-key">Visited</span><span class="vm-val">${new Date(v.visited_at).toLocaleString()}</span></div>
+        <div class="vm-row"><span class="vm-key">Referrer</span><span class="vm-val">${v.referrer||'Direct'}</span></div>
+        <div class="vm-row"><span class="vm-key">Page</span><span class="vm-val">${v.page_url||'—'}</span></div>
+        <div class="vm-row"><span class="vm-key">Started Chat</span><span class="vm-val">${v.started_chat?'✅ Yes':'—'}</span></div>
+        <div style="margin-top:12px">
+          <div class="vm-key" style="margin-bottom:6px">User Agent</div>
+          <div style="font-size:10px;color:var(--muted);word-break:break-all;line-height:1.7">${v.user_agent||'—'}</div>
+        </div>
+      </div>
+    </div>
+  `;
+  document.getElementById('vis-modal').classList.add('open');
+}
+document.getElementById('vm-close').onclick = () => document.getElementById('vis-modal').classList.remove('open');
+document.getElementById('vis-modal').onclick = (e) => { if(e.target===document.getElementById('vis-modal')) document.getElementById('vis-modal').classList.remove('open'); };
+
+// ══ CHAT ══
 async function loadConversations() {
   const convs = await api('/rest/v1/conversations?select=*&order=last_message_at.desc');
   allConvs = convs;
-  updateStats(convs);
   renderConvList(convs);
 }
 
-function updateStats(convs) {
-  document.getElementById('stat-total').textContent = convs.length;
-  document.getElementById('stat-open').textContent = convs.filter(c => c.status === 'open').length;
-  document.getElementById('stat-unread').textContent = convs.filter(c => c.unread_count > 0).reduce((s, c) => s + c.unread_count, 0);
-}
-
 function renderConvList(convs) {
-  const filtered = currentFilter === 'all' ? convs : convs.filter(c => c.status === currentFilter);
+  const filtered = currentFilter==='all' ? convs : convs.filter(c=>c.status===currentFilter);
   document.getElementById('conv-count').textContent = filtered.length;
   const container = document.getElementById('conv-items');
-  if (!filtered.length) { container.innerHTML = '<div class="conv-empty">No conversations</div>'; return; }
-  container.innerHTML = filtered.map(c => `
-    <div class="conv-item${c.id === currentConvId ? ' active' : ''}${c.unread_count > 0 ? ' unread' : ''}" data-id="${c.id}">
-      <div class="ci-name">
-        ${c.visitor_name || 'Anonymous'}
-        <span class="ci-status ${c.status}">${c.status}</span>
-        ${c.unread_count > 0 ? `<span style="background:var(--accent);color:#000;border-radius:2px;padding:1px 6px;font-size:10px;font-weight:700;">${c.unread_count}</span>` : ''}
-      </div>
-      <div class="ci-preview">${c.visitor_email || 'No email'}</div>
+  if(!filtered.length){ container.innerHTML='<div class="conv-empty">No conversations</div>'; return; }
+  container.innerHTML = filtered.map(c=>`
+    <div class="conv-item${c.id===currentConvId?' active':''}${c.unread_count>0?' unread':''}" data-id="${c.id}">
+      <div class="ci-name">${c.visitor_name||'Anonymous'}<span class="ci-status ${c.status}">${c.status}</span>${c.unread_count>0?`<span style="background:var(--accent);color:#000;border-radius:2px;padding:1px 6px;font-size:10px;font-weight:700">${c.unread_count}</span>`:''}</div>
+      <div class="ci-preview">${c.visitor_email||'No email'}</div>
       <div class="ci-time">${timeAgo(c.last_message_at)}</div>
     </div>
   `).join('');
-  container.querySelectorAll('.conv-item').forEach(el => {
-    el.onclick = () => openConversation(el.dataset.id);
-  });
+  container.querySelectorAll('.conv-item').forEach(el=>{ el.onclick=()=>openConversation(el.dataset.id); });
 }
 
-function setupFilterBtns() {
-  document.querySelectorAll('.cl-filter').forEach(btn => {
-    btn.onclick = () => {
-      document.querySelectorAll('.cl-filter').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      currentFilter = btn.dataset.filter;
-      renderConvList(allConvs);
-    };
-  });
-}
+document.querySelectorAll('.cl-filter').forEach(btn=>{
+  btn.onclick=()=>{
+    document.querySelectorAll('.cl-filter').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    currentFilter=btn.dataset.filter;
+    renderConvList(allConvs);
+  };
+});
 
 async function openConversation(id) {
-  currentConvId = id;
-  const conv = allConvs.find(c => c.id === id);
-
-  document.getElementById('empty-state').style.display = 'none';
-  const chatView = document.getElementById('chat-view');
-  chatView.style.display = 'flex';
-
-  document.getElementById('cp-avatar').textContent = (conv?.visitor_name || '?')[0].toUpperCase();
-  document.getElementById('cp-name').textContent = conv?.visitor_name || 'Anonymous';
-  document.getElementById('cp-email').textContent = conv?.visitor_email || 'No email provided';
-
-  const toggleBtn = document.getElementById('btn-toggle-status');
-  toggleBtn.textContent = conv?.status === 'open' ? 'Close Chat' : 'Reopen Chat';
-
+  currentConvId=id;
+  const conv=allConvs.find(c=>c.id===id);
+  document.getElementById('empty-state').style.display='none';
+  const chatView=document.getElementById('chat-view');
+  chatView.style.display='flex';
+  document.getElementById('cp-avatar').textContent=(conv?.visitor_name||'?')[0].toUpperCase();
+  document.getElementById('cp-name').textContent=conv?.visitor_name||'Anonymous';
+  document.getElementById('cp-email').textContent=conv?.visitor_email||'No email';
+  document.getElementById('btn-toggle-status').textContent=conv?.status==='open'?'Close Chat':'Reopen Chat';
   renderConvList(allConvs);
 
-  // Load messages
-  const msgs = await api(`/rest/v1/messages?conversation_id=eq.${id}&order=created_at.asc`);
-  const msgsEl = document.getElementById('msgs');
-  msgsEl.innerHTML = msgs.map(m => `
-    <div class="msg ${m.sender}">
-      <div>${m.content}</div>
-      <div class="msg-meta">${m.sender === 'admin' ? 'You' : conv?.visitor_name || 'Visitor'} · ${formatTime(m.created_at)}</div>
-    </div>
-  `).join('');
-  msgsEl.scrollTop = msgsEl.scrollHeight;
+  const msgs=await api(`/rest/v1/messages?conversation_id=eq.${id}&order=created_at.asc`);
+  const msgsEl=document.getElementById('msgs');
+  msgsEl.innerHTML=msgs.map(m=>`<div class="msg ${m.sender}"><div>${m.content}</div><div class="msg-meta">${m.sender==='admin'?'You':conv?.visitor_name||'Visitor'} · ${formatTime(m.created_at)}</div></div>`).join('');
+  msgsEl.scrollTop=msgsEl.scrollHeight;
 
-  // Reset unread
-  await api('/rest/v1/rpc/reset_unread', { method: 'POST', body: JSON.stringify({ conv_id: id }) });
-  if (conv) conv.unread_count = 0;
-  updateStats(allConvs);
+  await api('/rest/v1/rpc/reset_unread',{method:'POST',body:JSON.stringify({conv_id:id})});
+  if(conv) conv.unread_count=0;
   renderConvList(allConvs);
 
-  // Load visitor info
-  const info = await api(`/rest/v1/visitor_info?conversation_id=eq.${id}&limit=1`);
-  renderVisitorInfo(info[0], conv);
+  const info=await api(`/rest/v1/visitor_info?conversation_id=eq.${id}&limit=1`);
+  renderVisitorInfo(info[0],conv);
 
-  // Actions
-  document.getElementById('btn-toggle-status').onclick = async () => {
-    const newStatus = conv?.status === 'open' ? 'closed' : 'open';
-    await api(`/rest/v1/conversations?id=eq.${id}`, { method: 'PATCH', body: JSON.stringify({ status: newStatus }) });
+  document.getElementById('btn-toggle-status').onclick=async()=>{
+    const newStatus=conv?.status==='open'?'closed':'open';
+    await api(`/rest/v1/conversations?id=eq.${id}`,{method:'PATCH',body:JSON.stringify({status:newStatus})});
     await loadConversations();
-    const updated = allConvs.find(c => c.id === id);
-    if (updated) { toggleBtn.textContent = updated.status === 'open' ? 'Close Chat' : 'Reopen Chat'; }
   };
-
-  document.getElementById('btn-delete').onclick = async () => {
-    if (!confirm('Delete this conversation? This cannot be undone.')) return;
-    await api(`/rest/v1/conversations?id=eq.${id}`, { method: 'DELETE' });
-    currentConvId = null;
-    chatView.style.display = 'none';
-    document.getElementById('empty-state').style.display = 'flex';
+  document.getElementById('btn-delete').onclick=async()=>{
+    if(!confirm('Delete this conversation?')) return;
+    await api(`/rest/v1/conversations?id=eq.${id}`,{method:'DELETE'});
+    currentConvId=null;
+    chatView.style.display='none';
+    document.getElementById('empty-state').style.display='flex';
     await loadConversations();
   };
 }
 
-function renderVisitorInfo(info, conv) {
-  if (!info) {
-    document.getElementById('visitor-info-content').innerHTML = '<div style="padding:16px;color:var(--muted);font-size:12px">No visitor data</div>';
-    return;
-  }
-  document.getElementById('visitor-info-content').innerHTML = `
-    <div class="vp-section">
-      <div class="vp-label">Identity</div>
-      <div class="vp-row"><span class="vp-key">Name</span><span class="vp-val">${conv?.visitor_name || '—'}</span></div>
-      <div class="vp-row"><span class="vp-key">Email</span><span class="vp-val">${conv?.visitor_email || '—'}</span></div>
+function renderVisitorInfo(info,conv){
+  if(!info){document.getElementById('visitor-info-content').innerHTML='<div style="padding:16px;color:var(--muted);font-size:12px">No visitor data</div>';return;}
+  document.getElementById('visitor-info-content').innerHTML=`
+    <div class="vp-section"><div class="vp-label">Identity</div>
+      <div class="vp-row"><span class="vp-key">Name</span><span class="vp-val">${conv?.visitor_name||'—'}</span></div>
+      <div class="vp-row"><span class="vp-key">Email</span><span class="vp-val">${conv?.visitor_email||'—'}</span></div>
     </div>
-    <div class="vp-section">
-      <div class="vp-label">Location</div>
-      <div class="vp-row"><span class="vp-key">IP</span><span class="vp-val">${info.ip_address || '—'}</span></div>
-      <div class="vp-row"><span class="vp-key">Country</span><span class="vp-val">${info.country || '—'}</span></div>
-      <div class="vp-row"><span class="vp-key">City</span><span class="vp-val">${info.city || '—'}</span></div>
-      <div class="vp-row"><span class="vp-key">Region</span><span class="vp-val">${info.region || '—'}</span></div>
+    <div class="vp-section"><div class="vp-label">Location</div>
+      <div class="vp-row"><span class="vp-key">IP</span><span class="vp-val">${info.ip_address||'—'}</span></div>
+      <div class="vp-row"><span class="vp-key">Country</span><span class="vp-val">${info.country||'—'}</span></div>
+      <div class="vp-row"><span class="vp-key">City</span><span class="vp-val">${info.city||'—'}</span></div>
+      <div class="vp-row"><span class="vp-key">Region</span><span class="vp-val">${info.region||'—'}</span></div>
     </div>
-    <div class="vp-section">
-      <div class="vp-label">Device</div>
-      <div class="vp-row"><span class="vp-key">Browser</span><span class="vp-val">${info.browser} ${info.browser_version || ''}</span></div>
-      <div class="vp-row"><span class="vp-key">OS</span><span class="vp-val">${info.os || '—'}</span></div>
-      <div class="vp-row"><span class="vp-key">Device</span><span class="vp-val">${info.device_type || '—'}</span></div>
-      <div class="vp-row"><span class="vp-key">Screen</span><span class="vp-val">${info.screen_resolution || '—'}</span></div>
+    <div class="vp-section"><div class="vp-label">Device</div>
+      <div class="vp-row"><span class="vp-key">Browser</span><span class="vp-val">${info.browser||'—'} ${info.browser_version||''}</span></div>
+      <div class="vp-row"><span class="vp-key">OS</span><span class="vp-val">${info.os||'—'}</span></div>
+      <div class="vp-row"><span class="vp-key">Device</span><span class="vp-val">${info.device_type||'—'}</span></div>
+      <div class="vp-row"><span class="vp-key">Screen</span><span class="vp-val">${info.screen_resolution||'—'}</span></div>
     </div>
-    <div class="vp-section">
-      <div class="vp-label">Session</div>
-      <div class="vp-row"><span class="vp-key">Language</span><span class="vp-val">${info.language || '—'}</span></div>
-      <div class="vp-row"><span class="vp-key">Timezone</span><span class="vp-val">${info.timezone || '—'}</span></div>
-      <div class="vp-row"><span class="vp-key">Referrer</span><span class="vp-val">${info.referrer || 'Direct'}</span></div>
+    <div class="vp-section"><div class="vp-label">Session</div>
+      <div class="vp-row"><span class="vp-key">Language</span><span class="vp-val">${info.language||'—'}</span></div>
+      <div class="vp-row"><span class="vp-key">Timezone</span><span class="vp-val">${info.timezone||'—'}</span></div>
+      <div class="vp-row"><span class="vp-key">Referrer</span><span class="vp-val">${info.referrer||'Direct'}</span></div>
     </div>
-    <div class="vp-section">
-      <div class="vp-label">User Agent</div>
-      <div style="font-size:10px;color:var(--muted);word-break:break-all;line-height:1.6">${info.user_agent || '—'}</div>
-    </div>
+    <div class="vp-section"><div class="vp-label">User Agent</div><div style="font-size:10px;color:var(--muted);word-break:break-all;line-height:1.6">${info.user_agent||'—'}</div></div>
   `;
 }
 
-// Send reply
-async function sendReply() {
-  const content = document.getElementById('reply-input').value.trim();
-  if (!content || !currentConvId) return;
-  document.getElementById('reply-input').value = '';
-  await api('/rest/v1/messages', { method: 'POST', headers: { ...h, 'Prefer': 'return=representation' }, body: JSON.stringify({ conversation_id: currentConvId, sender: 'admin', content }) });
-  const msgsEl = document.getElementById('msgs');
-  msgsEl.innerHTML += `<div class="msg admin"><div>${content}</div><div class="msg-meta">You · ${formatTime(new Date().toISOString())}</div></div>`;
-  msgsEl.scrollTop = msgsEl.scrollHeight;
+async function sendReply(){
+  const content=document.getElementById('reply-input').value.trim();
+  if(!content||!currentConvId) return;
+  document.getElementById('reply-input').value='';
+  await api('/rest/v1/messages',{method:'POST',headers:{...H,'Prefer':'return=representation'},body:JSON.stringify({conversation_id:currentConvId,sender:'admin',content})});
+  const msgsEl=document.getElementById('msgs');
+  msgsEl.innerHTML+=`<div class="msg admin"><div>${content}</div><div class="msg-meta">You · ${formatTime(new Date().toISOString())}</div></div>`;
+  msgsEl.scrollTop=msgsEl.scrollHeight;
 }
+document.getElementById('reply-send').onclick=sendReply;
+document.getElementById('reply-input').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendReply();}};
 
-document.getElementById('reply-send').onclick = sendReply;
-document.getElementById('reply-input').onkeydown = (e) => {
-  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendReply(); }
-};
-
-// Realtime for admin
-function setupRealtimeAdmin() {
-  const wsAdmin = new WebSocket(`wss://troranrqnsmosgytcovo.supabase.co/realtime/v1/websocket?apikey=${SUPABASE_KEY}&vsn=1.0.0`);
-  wsAdmin.onopen = () => {
-    wsAdmin.send(JSON.stringify({ topic: 'realtime:public:messages', event: 'phx_join', payload: { config: { postgres_changes: [{ event: 'INSERT', schema: 'public', table: 'messages' }] } }, ref: '1' }));
-    wsAdmin.send(JSON.stringify({ topic: 'realtime:public:conversations', event: 'phx_join', payload: { config: { postgres_changes: [{ event: '*', schema: 'public', table: 'conversations' }] } }, ref: '2' }));
+function setupRealtimeAdmin(){
+  const ws=new WebSocket(`wss://troranrqnsmosgytcovo.supabase.co/realtime/v1/websocket?apikey=${KEY}&vsn=1.0.0`);
+  ws.onopen=()=>{
+    ws.send(JSON.stringify({topic:'realtime:public:messages',event:'phx_join',payload:{config:{postgres_changes:[{event:'INSERT',schema:'public',table:'messages'}]}},ref:'1'}));
+    ws.send(JSON.stringify({topic:'realtime:public:conversations',event:'phx_join',payload:{config:{postgres_changes:[{event:'*',schema:'public',table:'conversations'}]}},ref:'2'}));
   };
-  wsAdmin.onmessage = async (e) => {
-    const msg = JSON.parse(e.data);
-    if (msg.event === 'postgres_changes') {
-      const record = msg.payload?.data?.record;
-      if (!record) return;
-      if (msg.payload?.data?.table === 'messages' && record.sender === 'visitor') {
+  ws.onmessage=async(e)=>{
+    const msg=JSON.parse(e.data);
+    if(msg.event==='postgres_changes'){
+      const record=msg.payload?.data?.record;
+      if(!record) return;
+      if(msg.payload?.data?.table==='messages'&&record.sender==='visitor'){
         await loadConversations();
-        if (record.conversation_id === currentConvId) {
-          const conv = allConvs.find(c => c.id === currentConvId);
-          const msgsEl = document.getElementById('msgs');
-          msgsEl.innerHTML += `<div class="msg visitor"><div>${record.content}</div><div class="msg-meta">${conv?.visitor_name || 'Visitor'} · ${formatTime(record.created_at)}</div></div>`;
-          msgsEl.scrollTop = msgsEl.scrollHeight;
-          await api('/rest/v1/rpc/reset_unread', { method: 'POST', body: JSON.stringify({ conv_id: currentConvId }) });
+        if(record.conversation_id===currentConvId){
+          const conv=allConvs.find(c=>c.id===currentConvId);
+          const msgsEl=document.getElementById('msgs');
+          msgsEl.innerHTML+=`<div class="msg visitor"><div>${record.content}</div><div class="msg-meta">${conv?.visitor_name||'Visitor'} · ${formatTime(record.created_at)}</div></div>`;
+          msgsEl.scrollTop=msgsEl.scrollHeight;
+          await api('/rest/v1/rpc/reset_unread',{method:'POST',body:JSON.stringify({conv_id:currentConvId})});
         }
       }
-      if (msg.payload?.data?.table === 'conversations') {
-        await loadConversations();
-      }
+      if(msg.payload?.data?.table==='conversations') await loadConversations();
     }
   };
 }
 
-function timeAgo(ts) {
-  const diff = Date.now() - new Date(ts).getTime();
-  const m = Math.floor(diff / 60000);
-  if (m < 1) return 'Just now';
-  if (m < 60) return `${m}m ago`;
-  const h = Math.floor(m / 60);
-  if (h < 24) return `${h}h ago`;
+function timeAgo(ts){
+  const diff=Date.now()-new Date(ts).getTime();
+  const m=Math.floor(diff/60000);
+  if(m<1) return 'Just now';
+  if(m<60) return `${m}m ago`;
+  const h=Math.floor(m/60);
+  if(h<24) return `${h}h ago`;
   return `${Math.floor(h/24)}d ago`;
 }
-
-function formatTime(ts) {
-  return new Date(ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-}
+function formatTime(ts){ return new Date(ts).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}); }
 </script>
 </body>
 </html>
